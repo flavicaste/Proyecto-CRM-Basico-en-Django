@@ -51,7 +51,7 @@
             <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                 <div>
                     <div class="small text-muted">Cartera estimada</div>
-                    <div class="fw-bold text-primary">{{ rep.pipeline_value|floatformat:2|intcomma }} €</div>
+                    <div class="fw-bold text-primary">$ {{ rep.pipeline_value|floatformat:2|intcomma }}</div>
                 </div>
                 <a href="{% url 'crm:sales_rep_detail' rep.pk %}" class="btn btn-sm btn-outline-primary">Ver cartera</a>
             </div>

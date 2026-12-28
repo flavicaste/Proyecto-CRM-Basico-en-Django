@@ -83,7 +83,7 @@ class Company(models.Model):
         default=Industry.TECH,
         verbose_name='Sector',
     )
-    tax_id = models.CharField(max_length=40, blank=True, verbose_name='CIF / NIF')
+    tax_id = models.CharField(max_length=40, blank=True, verbose_name='CUIT')
     email = models.EmailField(blank=True, verbose_name='Email corporativo')
     phone = models.CharField(max_length=30, blank=True, verbose_name='Teléfono')
     website = models.URLField(blank=True, verbose_name='Sitio web')
@@ -92,7 +92,7 @@ class Company(models.Model):
     country = models.CharField(
         max_length=100,
         blank=True,
-        default='España',
+        default='Argentina',
         verbose_name='País',
     )
     notes = models.TextField(blank=True, verbose_name='Notas')
@@ -149,10 +149,10 @@ class Client(models.Model):
         verbose_name='Estado',
     )
     estimated_value = models.DecimalField(
-        max_digits=12,
+        max_digits=14,
         decimal_places=2,
         default=0,
-        verbose_name='Valor estimado (€)',
+        verbose_name='Valor estimado ($ ARS)',
     )
     notes = models.TextField(blank=True, verbose_name='Notas comerciales')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Fecha de registro')

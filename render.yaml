@@ -13,4 +13,4 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: TIME_ZONE
-        value: "Europe/Madrid"
+        value: "America/Argentina/Buenos_Aires"

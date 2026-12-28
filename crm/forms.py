@@ -90,9 +90,11 @@ class CompanyForm(forms.ModelForm):
             'notes',
         )
         widgets = {
+            'tax_id': forms.TextInput(attrs={'placeholder': 'Ej. 30-71234567-8'}),
+            'phone': forms.TextInput(attrs={'placeholder': '+54 11 4000-0000'}),
             'notes': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Información relevante de la empresa...'}),
-            'website': forms.URLInput(attrs={'placeholder': 'https://ejemplo.com'}),
-            'email': forms.EmailInput(attrs={'placeholder': 'contacto@empresa.com'}),
+            'website': forms.URLInput(attrs={'placeholder': 'https://ejemplo.com.ar'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'contacto@empresa.com.ar'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -116,10 +118,10 @@ class ClientForm(forms.ModelForm):
             'notes',
         )
         widgets = {
-            'email': forms.EmailInput(attrs={'placeholder': 'cliente@empresa.com'}),
-            'phone': forms.TextInput(attrs={'placeholder': '+34 600 000 000'}),
-            'position': forms.TextInput(attrs={'placeholder': 'Ej. Director de Compras'}),
-            'estimated_value': forms.NumberInput(attrs={'step': '0.01', 'min': '0'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'cliente@empresa.com.ar'}),
+            'phone': forms.TextInput(attrs={'placeholder': '+54 11 5555-0000'}),
+            'position': forms.TextInput(attrs={'placeholder': 'Ej. Gerente de Compras'}),
+            'estimated_value': forms.NumberInput(attrs={'step': '0.01', 'min': '0', 'placeholder': 'Ej. 1500000.00'}),
             'notes': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Necesidades, contexto comercial, próximos pasos...'}),
         }
 

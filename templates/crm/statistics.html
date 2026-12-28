@@ -27,8 +27,8 @@
     <div class="col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-label mb-1">Valor total cartera</div>
-            <div class="kpi-value text-primary">{{ kpis.total_pipeline|floatformat:2|intcomma }} €</div>
-            <small class="text-muted">Activos: {{ kpis.active_revenue|floatformat:0|intcomma }} €</small>
+            <div class="kpi-value text-primary">$ {{ kpis.total_pipeline|floatformat:2|intcomma }}</div>
+            <small class="text-muted">Activos: $ {{ kpis.active_revenue|floatformat:0|intcomma }}</small>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
@@ -66,7 +66,7 @@
     </div>
     <div class="col-lg-8">
         <div class="crm-card h-100">
-            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Valor de cartera por comercial (€)</h2></div>
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Valor de cartera por comercial ($ ARS)</h2></div>
             <div class="crm-card-body">
                 <div class="chart-container"><canvas id="statsRepValueChart"></canvas></div>
             </div>
@@ -86,7 +86,7 @@
     </div>
     <div class="col-lg-6">
         <div class="crm-card h-100">
-            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Top empresas por valor estimado (€)</h2></div>
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Top empresas por valor estimado ($ ARS)</h2></div>
             <div class="crm-card-body">
                 <div class="chart-container"><canvas id="statsCompanyChart"></canvas></div>
             </div>
@@ -135,7 +135,7 @@
                             <td class="text-center fw-semibold">{{ rep.clients_count }}</td>
                             <td class="text-center"><span class="badge-soft badge-status-active">{{ rep.active_clients_count }}</span></td>
                             <td class="text-center">{{ rep.interactions_count }}</td>
-                            <td class="text-end fw-bold">{{ rep.pipeline_value|floatformat:2|intcomma }} €</td>
+                            <td class="text-end fw-bold">$ {{ rep.pipeline_value|floatformat:2|intcomma }}</td>
                         </tr>
                         {% empty %}
                         <tr><td colspan="6" class="text-center text-muted py-4">Sin datos de comerciales.</td></tr>
@@ -180,7 +180,7 @@
             labels: data.reps.labels,
             datasets: [
                 {
-                    label: 'Valor estimado (€)',
+                    label: 'Valor estimado ($ ARS)',
                     data: data.reps.values,
                     backgroundColor: '#4f46e5',
                     borderRadius: 8,
@@ -230,7 +230,7 @@
         data: {
             labels: data.companies.labels,
             datasets: [{
-                label: 'Valor estimado (€)',
+                label: 'Valor estimado ($ ARS)',
                 data: data.companies.values,
                 backgroundColor: '#0ea5e9',
                 borderRadius: 8,

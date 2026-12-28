@@ -10,7 +10,7 @@
             {% if filters.mine == '1' %}Mis clientes{% else %}Clientes{% endif %}
         </h1>
         <p class="text-muted mb-0">
-            {{ total_filtered }} cliente{{ total_filtered|pluralize }} encontrado{{ total_filtered|pluralize }} · Valor total: <strong>{{ filtered_pipeline|floatformat:2|intcomma }} €</strong>
+            {{ total_filtered }} cliente{{ total_filtered|pluralize }} encontrado{{ total_filtered|pluralize }} · Valor total: <strong>$ {{ filtered_pipeline|floatformat:2|intcomma }}</strong>
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
@@ -34,7 +34,7 @@
                 <label class="form-label small fw-medium text-muted mb-1">Buscar por nombre, email o empresa</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                    <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Ej. Marta, @novatech.es, Logística...">
+                    <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Ej. Martín, @mercadolibre.com.ar, Arcor...">
                 </div>
             </div>
             <div class="col-sm-6 col-md-2">
@@ -140,7 +140,7 @@
                     <td>
                         <span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span>
                     </td>
-                    <td class="text-end fw-semibold text-nowrap">{{ client.estimated_value|floatformat:2|intcomma }} €</td>
+                    <td class="text-end fw-semibold text-nowrap">$ {{ client.estimated_value|floatformat:2|intcomma }}</td>
                     <td class="text-center">
                         <a href="{% url 'crm:client_detail' client.pk %}#historial" class="badge rounded-pill text-bg-light border text-decoration-none text-dark">
                             {{ client.interactions_count }}

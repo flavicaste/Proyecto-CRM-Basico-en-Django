@@ -39,7 +39,7 @@
     <div class="col-md-4">
         <div class="kpi-card">
             <div class="kpi-label">Valor de cartera</div>
-            <div class="kpi-value text-primary">{{ total_pipeline|floatformat:2|intcomma }} €</div>
+            <div class="kpi-value text-primary">$ {{ total_pipeline|floatformat:2|intcomma }}</div>
         </div>
     </div>
 </div>
@@ -68,7 +68,7 @@
                             </td>
                             <td class="small">{{ client.company.name|default:"—" }}</td>
                             <td><span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span></td>
-                            <td class="text-end fw-semibold">{{ client.estimated_value|floatformat:2|intcomma }} €</td>
+                            <td class="text-end fw-semibold">$ {{ client.estimated_value|floatformat:2|intcomma }}</td>
                             <td class="text-center">{{ client.interactions_count }}</td>
                         </tr>
                         {% empty %}

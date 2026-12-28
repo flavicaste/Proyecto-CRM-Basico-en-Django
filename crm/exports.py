@@ -58,7 +58,7 @@ def export_clients_to_csv(queryset):
         'Sector',
         'Comercial asignado',
         'Estado',
-        'Valor estimado (€)',
+        'Valor estimado ($ ARS)',
         'Interacciones',
         'Fecha de registro',
     ])
@@ -97,7 +97,7 @@ def export_clients_to_excel(queryset):
         'Empresa',
         'Comercial asignado',
         'Estado',
-        'Valor estimado (€)',
+        'Valor estimado ($ ARS)',
         'Interacciones',
         'Fecha de registro',
     ]
@@ -133,7 +133,7 @@ def export_clients_to_excel(queryset):
             if row_idx % 2 == 1:
                 cell.fill = ZEBRA_FILL
             if col_idx == 9:
-                cell.number_format = '#,##0.00 €'
+                cell.number_format = '"$ "#,##0.00'
                 cell.alignment = Alignment(horizontal='right')
             elif col_idx in (1, 10, 11):
                 cell.alignment = Alignment(horizontal='center')
@@ -144,7 +144,7 @@ def export_clients_to_excel(queryset):
     ws.cell(row=row_idx, column=2, value=f'{row_idx - 2} clientes').font = BOLD_FONT
     total_cell = ws.cell(row=row_idx, column=9, value=total_value)
     total_cell.font = BOLD_FONT
-    total_cell.number_format = '#,##0.00 €'
+    total_cell.number_format = '"$ "#,##0.00'
     total_cell.alignment = Alignment(horizontal='right')
     for col_idx in range(1, len(headers) + 1):
         c = ws.cell(row=row_idx, column=col_idx)

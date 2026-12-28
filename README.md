@@ -6,8 +6,8 @@ Aplicación web desarrollada en **Django** para la gestión comercial de cliente
 
 ### Modelos implementados (`crm/models.py`)
 - **`User` (Comerciales / Usuarios)**: modelo de usuario personalizado (`AbstractUser`) con rol (`Comercial`, `Gerente comercial`, `Administrador`), departamento, cargo y teléfono.
-- **`Company` (Empresas)**: gestión de empresas con sector, CIF/NIF, dirección, ciudad, país, web, datos de contacto y notas.
-- **`Client` (Clientes)**: ficha completa de cliente relacionada con su `Company` y su comercial responsable (`sales_rep`), estado del embudo (`Lead`, `Prospecto`, `En negociación`, `Cliente activo`, `Inactivo`) y valor estimado (€).
+- **`Company` (Empresas)**: gestión de empresas argentinas con sector, CUIT, dirección, ciudad, país (Argentina por defecto), web, datos de contacto y notas.
+- **`Client` (Clientes)**: ficha completa de cliente relacionada con su `Company` y su comercial responsable (`sales_rep`), estado del embudo (`Lead`, `Prospecto`, `En negociación`, `Cliente activo`, `Inactivo`) y valor estimado en pesos argentinos (`$ ARS`).
 - **`Interaction` (Interacciones)**: historial cronológico de llamadas, correos, reuniones, demostraciones, propuestas y notas internas vinculadas a cada cliente y comercial, con resultado y fecha de próximo seguimiento.
 
 ### Funcionalidades clave
@@ -60,12 +60,12 @@ Aplicación web desarrollada en **Django** para la gestión comercial de cliente
    Abre `http://127.0.0.1:8000/` en tu navegador.
 
 ### Credenciales de demostración (`seed_crm`)
-| Rol | Usuario | Contraseña |
-| --- | --- | --- |
-| Administrador | `admin` | `Admin1234!` |
-| Gerente comercial | `carlos.ruiz` | `Demo1234!` |
-| Comercial | `sofia.navarro` | `Demo1234!` |
-| Comercial | `diego.castro` | `Demo1234!` |
+| Rol | Nombre | Usuario | Contraseña |
+| --- | --- | --- | --- |
+| Administradora | Karina Perez | `admin` | `Admin1234!` |
+| Gerente comercial | Carlos Ruiz | `carlos.ruiz` | `Demo1234!` |
+| Comercial | Sofía Navarro | `sofia.navarro` | `Demo1234!` |
+| Comercial | Diego Castro | `diego.castro` | `Demo1234!` |
 
 ---
 

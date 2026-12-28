@@ -8,7 +8,7 @@ from crm.models import Client, Company, Interaction, User
 
 
 class Command(BaseCommand):
-    help = 'Carga datos iniciales realistas para el CRM Básico (comerciales, empresas, clientes e interacciones).'
+    help = 'Carga datos iniciales realistas de empresas argentinas en pesos argentinos ($ ARS) para el CRM Básico.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -16,8 +16,20 @@ class Command(BaseCommand):
             action='store_true',
             help='Solo inserta datos si todavía no existen clientes en la base de datos.',
         )
+        parser.add_argument(
+            '--reset',
+            action='store_true',
+            help='Elimina los datos existentes de usuarios, empresas, clientes e interacciones antes de cargar el seed.',
+        )
 
     def handle(self, *args, **options):
+        if options['reset']:
+            Interaction.objects.all().delete()
+            Client.objects.all().delete()
+            Company.objects.all().delete()
+            User.objects.all().delete()
+            self.stdout.write(self.style.WARNING('Datos previos eliminados (--reset).'))
+
         if options['if_empty'] and Client.objects.exists():
             self.stdout.write(self.style.WARNING('La base de datos ya contiene datos. Se omite seed_crm.'))
             return
@@ -26,13 +38,13 @@ class Command(BaseCommand):
         users_data = [
             {
                 'username': 'admin',
-                'first_name': 'Laura',
-                'last_name': 'Mendoza',
-                'email': 'laura.mendoza@crmbasico.com',
+                'first_name': 'Karina',
+                'last_name': 'Perez',
+                'email': 'karina.perez@crmbasico.com.ar',
                 'role': User.Role.ADMIN,
                 'department': 'Dirección Comercial',
-                'job_title': 'Directora de Ventas',
-                'phone': '+34 600 111 222',
+                'job_title': 'Administradora Comercial',
+                'phone': '+54 11 5234-1001',
                 'is_staff': True,
                 'is_superuser': True,
                 'password': 'Admin1234!',
@@ -41,11 +53,11 @@ class Command(BaseCommand):
                 'username': 'carlos.ruiz',
                 'first_name': 'Carlos',
                 'last_name': 'Ruiz',
-                'email': 'carlos.ruiz@crmbasico.com',
+                'email': 'carlos.ruiz@crmbasico.com.ar',
                 'role': User.Role.MANAGER,
                 'department': 'Ventas B2B',
                 'job_title': 'Gerente de Cuentas',
-                'phone': '+34 611 222 333',
+                'phone': '+54 11 5234-1002',
                 'is_staff': False,
                 'is_superuser': False,
                 'password': 'Demo1234!',
@@ -54,11 +66,11 @@ class Command(BaseCommand):
                 'username': 'sofia.navarro',
                 'first_name': 'Sofía',
                 'last_name': 'Navarro',
-                'email': 'sofia.navarro@crmbasico.com',
+                'email': 'sofia.navarro@crmbasico.com.ar',
                 'role': User.Role.SALES,
                 'department': 'Ventas B2B',
                 'job_title': 'Ejecutiva Comercial Senior',
-                'phone': '+34 622 333 444',
+                'phone': '+54 11 5234-1003',
                 'is_staff': False,
                 'is_superuser': False,
                 'password': 'Demo1234!',
@@ -67,11 +79,11 @@ class Command(BaseCommand):
                 'username': 'diego.castro',
                 'first_name': 'Diego',
                 'last_name': 'Castro',
-                'email': 'diego.castro@crmbasico.com',
+                'email': 'diego.castro@crmbasico.com.ar',
                 'role': User.Role.SALES,
-                'department': 'Expansión',
+                'department': 'Expansión Interior',
                 'job_title': 'Ejecutivo Comercial',
-                'phone': '+34 633 444 555',
+                'phone': '+54 351 489-2040',
                 'is_staff': False,
                 'is_superuser': False,
                 'password': 'Demo1234!',
@@ -90,73 +102,103 @@ class Command(BaseCommand):
                 user.save()
             users[user.username] = user
 
-        # 2. Empresas
+        # 2. Empresas argentinas
         companies_data = [
             {
-                'name': 'NovaTech Solutions S.L.',
+                'name': 'Mercado Libre S.R.L.',
                 'industry': Company.Industry.TECH,
-                'tax_id': 'B87451230',
-                'email': 'info@novatech.es',
-                'phone': '+34 910 234 567',
-                'website': 'https://novatech.example.com',
-                'city': 'Madrid',
-                'country': 'España',
-                'notes': 'Empresa de software empresarial con 120 empleados.',
+                'tax_id': '30-70308853-4',
+                'email': 'empresas@mercadolibre.com.ar',
+                'phone': '+54 11 4640-8000',
+                'website': 'https://www.mercadolibre.com.ar',
+                'address': 'Av. Caseros 3039, Parque Patricios',
+                'city': 'Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Compañía líder de comercio electrónico y servicios fintech en Latinoamérica.',
             },
             {
-                'name': 'Logística Ibérica Express',
+                'name': 'Globant S.A.',
+                'industry': Company.Industry.TECH,
+                'tax_id': '30-70845231-9',
+                'email': 'contacto@globant.com.ar',
+                'phone': '+54 11 4109-1700',
+                'website': 'https://www.globant.com',
+                'address': 'Ing. Butty 240, Retiro',
+                'city': 'Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Empresa argentina de ingeniería de software y transformación digital.',
+            },
+            {
+                'name': 'Grupo Arcor S.A.I.C.',
                 'industry': Company.Industry.INDUSTRY,
-                'tax_id': 'B64128945',
-                'email': 'contacto@logisticaiberica.es',
-                'phone': '+34 932 890 123',
-                'website': 'https://logisticaiberica.example.com',
-                'city': 'Barcelona',
-                'country': 'España',
-                'notes': 'Operador logístico nacional interesado en automatización.',
+                'tax_id': '30-50279317-5',
+                'email': 'comercial@arcor.com.ar',
+                'phone': '+54 351 420-8200',
+                'website': 'https://www.arcor.com',
+                'address': 'Av. Fulvio Salvador Pagani 487',
+                'city': 'Córdoba',
+                'country': 'Argentina',
+                'notes': 'Grupo industrial argentino líder en alimentos, agronegocios y packaging.',
             },
             {
-                'name': 'Clínica Salud Integral',
-                'industry': Company.Industry.HEALTH,
-                'tax_id': 'B46908712',
-                'email': 'administracion@saludintegral.es',
-                'phone': '+34 963 451 200',
-                'website': 'https://saludintegral.example.com',
-                'city': 'Valencia',
-                'country': 'España',
-                'notes': 'Red de 4 centros médicos privados.',
+                'name': 'YPF S.A.',
+                'industry': Company.Industry.INDUSTRY,
+                'tax_id': '30-54668997-9',
+                'email': 'proveedores@ypf.com.ar',
+                'phone': '+54 11 5441-2000',
+                'website': 'https://www.ypf.com',
+                'address': 'Macacha Güemes 515, Puerto Madero',
+                'city': 'Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Principal empresa energética integrada de la República Argentina.',
             },
             {
-                'name': 'Finanzas Horizonte S.A.',
+                'name': 'Banco Galicia S.A.U.',
                 'industry': Company.Industry.FINANCE,
-                'tax_id': 'A28341098',
-                'email': 'clientes@horizontefinanzas.es',
-                'phone': '+34 915 778 900',
-                'website': 'https://horizontefinanzas.example.com',
-                'city': 'Madrid',
-                'country': 'España',
-                'notes': 'Asesoría financiera y gestión patrimonial.',
+                'tax_id': '30-50000173-5',
+                'email': 'bancaempresas@galicia.com.ar',
+                'phone': '+54 11 6329-0000',
+                'website': 'https://www.galicia.ar',
+                'address': 'Tte. Gral. Juan Domingo Perón 407',
+                'city': 'Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Entidad financiera privada líder en banca corporativa y soluciones digitales.',
             },
             {
-                'name': 'Mercado Verde Retail',
+                'name': 'OSDE',
+                'industry': Company.Industry.HEALTH,
+                'tax_id': '30-54674125-3',
+                'email': 'corporativo@osde.com.ar',
+                'phone': '+54 341 440-9000',
+                'website': 'https://www.osde.com.ar',
+                'address': 'Bv. Oroño 949',
+                'city': 'Rosario',
+                'country': 'Argentina',
+                'notes': 'Red de servicios médicos asistenciales con cobertura en todo el país.',
+            },
+            {
+                'name': 'Andreani Logística S.A.',
+                'industry': Company.Industry.INDUSTRY,
+                'tax_id': '30-69801114-5',
+                'email': 'ventas@andreani.com.ar',
+                'phone': '+54 11 4505-5500',
+                'website': 'https://www.andreani.com',
+                'address': 'Av. Santo Domingo 3220, Parque Industrial Norlog',
+                'city': 'Tigre, Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Operador logístico nacional especializado en distribución y e-commerce.',
+            },
+            {
+                'name': 'Farmacity S.A.',
                 'industry': Company.Industry.RETAIL,
-                'tax_id': 'B41239876',
-                'email': 'compras@mercadoverde.es',
-                'phone': '+34 954 321 876',
-                'website': 'https://mercadoverde.example.com',
-                'city': 'Sevilla',
-                'country': 'España',
-                'notes': 'Cadena de supermercados ecológicos en expansión.',
-            },
-            {
-                'name': 'Impulso Digital Agency',
-                'industry': Company.Industry.MARKETING,
-                'tax_id': 'B48912034',
-                'email': 'hola@impulsodigital.es',
-                'phone': '+34 944 123 456',
-                'website': 'https://impulsodigital.example.com',
-                'city': 'Bilbao',
-                'country': 'España',
-                'notes': 'Agencia de performance marketing y diseño web.',
+                'tax_id': '30-69213874-7',
+                'email': 'compras@farmacity.com.ar',
+                'phone': '+54 11 4320-1200',
+                'website': 'https://www.farmacity.com',
+                'address': 'Av. Santa Fe 2450, Recoleta',
+                'city': 'Buenos Aires',
+                'country': 'Argentina',
+                'notes': 'Cadena argentina de retail farmacéutico y bienestar en expansión federal.',
             },
         ]
 
@@ -165,20 +207,20 @@ class Command(BaseCommand):
             company, _ = Company.objects.get_or_create(name=cdata['name'], defaults=cdata)
             companies[company.name] = company
 
-        # 3. Clientes
+        # 3. Clientes (valores estimados en pesos argentinos $ ARS)
         clients_data = [
-            ('Marta', 'Serrano', 'marta.serrano@novatech.es', '+34 650 101 201', 'CTO', 'NovaTech Solutions S.L.', 'sofia.navarro', Client.Status.ACTIVE, Decimal('24500.00'), 'Contrato anual de licencias y soporte premium.'),
-            ('Javier', 'Domínguez', 'j.dominguez@novatech.es', '+34 650 101 202', 'Director de Operaciones', 'NovaTech Solutions S.L.', 'sofia.navarro', Client.Status.NEGOTIATION, Decimal('14200.00'), 'Evaluando módulo adicional para su sede de Lisboa.'),
-            ('Elena', 'Vázquez', 'elena.vazquez@logisticaiberica.es', '+34 651 202 301', 'Directora de Compras', 'Logística Ibérica Express', 'carlos.ruiz', Client.Status.ACTIVE, Decimal('32000.00'), 'Cliente estratégico desde el último trimestre.'),
-            ('Andrés', 'Ortega', 'a.ortega@logisticaiberica.es', '+34 651 202 302', 'Jefe de Flota', 'Logística Ibérica Express', 'carlos.ruiz', Client.Status.PROSPECT, Decimal('8500.00'), 'Interesado en reportes automatizados de rutas.'),
-            ('Patricia', 'Gil', 'patricia.gil@saludintegral.es', '+34 652 303 401', 'Gerente General', 'Clínica Salud Integral', 'diego.castro', Client.Status.NEGOTIATION, Decimal('18900.00'), 'Propuesta económica enviada; pendiente de junta directiva.'),
-            ('Roberto', 'Iglesias', 'roberto.iglesias@horizontefinanzas.es', '+34 653 404 501', 'Socio Director', 'Finanzas Horizonte S.A.', 'carlos.ruiz', Client.Status.ACTIVE, Decimal('41000.00'), 'Renovación prevista para el próximo semestre.'),
-            ('Lucía', 'Peña', 'lucia.pena@horizontefinanzas.es', '+34 653 404 502', 'Responsable de Cumplimiento', 'Finanzas Horizonte S.A.', 'laura.mendoza' if 'laura.mendoza' in users else 'admin', Client.Status.LEAD, Decimal('9600.00'), 'Solicitó información a través de la web corporativa.'),
-            ('Miguel', 'Herrera', 'miguel.herrera@mercadoverde.es', '+34 654 505 601', 'Director Comercial', 'Mercado Verde Retail', 'sofia.navarro', Client.Status.ACTIVE, Decimal('16400.00'), 'Muy satisfecho con la implantación inicial.'),
-            ('Carmen', 'Ramos', 'carmen.ramos@mercadoverde.es', '+34 654 505 602', 'Responsable de Expansión', 'Mercado Verde Retail', 'diego.castro', Client.Status.PROSPECT, Decimal('11200.00'), 'Quiere integrar nuevas tiendas de Andalucía.'),
-            ('David', 'Molina', 'david.molina@impulsodigital.es', '+34 655 606 701', 'CEO', 'Impulso Digital Agency', 'diego.castro', Client.Status.LEAD, Decimal('6800.00'), 'Primer contacto en feria sectorial.'),
-            ('Nuria', 'Blanco', 'nuria.blanco@impulsodigital.es', '+34 655 606 702', 'Directora de Cuentas', 'Impulso Digital Agency', 'sofia.navarro', Client.Status.NEGOTIATION, Decimal('12500.00'), 'Demo completada con excelente feedback.'),
-            ('Fernando', 'Suárez', 'fernando.suarez@consultoria-independiente.es', '+34 656 707 801', 'Consultor Independiente', None, 'admin', Client.Status.INACTIVE, Decimal('3500.00'), 'Proyecto pausado temporalmente hasta Q3.'),
+            ('Martín', 'Serrano', 'martin.serrano@mercadolibre.com.ar', '+54 11 6510-1201', 'Gerente de Tecnología', 'Mercado Libre S.R.L.', 'sofia.navarro', Client.Status.ACTIVE, Decimal('28500000.00'), 'Contrato anual de licencias y soporte corporativo para equipos de CABA.'),
+            ('Julieta', 'Domínguez', 'j.dominguez@mercadolibre.com.ar', '+54 11 6510-1202', 'Líder de Operaciones', 'Mercado Libre S.R.L.', 'sofia.navarro', Client.Status.NEGOTIATION, Decimal('16400000.00'), 'Evaluando módulo adicional para el centro de distribución de Mercado Central.'),
+            ('Nicolás', 'Fernández', 'n.fernandez@globant.com.ar', '+54 11 6511-2301', 'Director de Alianzas', 'Globant S.A.', 'carlos.ruiz', Client.Status.ACTIVE, Decimal('22000000.00'), 'Cuenta estratégica con proyectos activos en Buenos Aires y Tandil.'),
+            ('Agustina', 'Vázquez', 'agustina.vazquez@arcor.com.ar', '+54 351 520-3010', 'Gerenta de Compras', 'Grupo Arcor S.A.I.C.', 'carlos.ruiz', Client.Status.ACTIVE, Decimal('35000000.00'), 'Implementación para plantas productivas de Córdoba y Arroyito.'),
+            ('Federico', 'Ortega', 'f.ortega@arcor.com.ar', '+54 351 520-3011', 'Jefe de Logística', 'Grupo Arcor S.A.I.C.', 'diego.castro', Client.Status.PROSPECT, Decimal('11200000.00'), 'Interesado en reportes automatizados de distribución regional.'),
+            ('Santiago', 'Gómez', 'santiago.gomez@ypf.com.ar', '+54 11 6522-4010', 'Gerente de Sistemas', 'YPF S.A.', 'admin', Client.Status.NEGOTIATION, Decimal('42000000.00'), 'Propuesta económica presentada por Karina Perez; pendiente de comité de compras.'),
+            ('Roberto', 'Iglesias', 'roberto.iglesias@galicia.com.ar', '+54 11 6534-0501', 'Director de Banca Empresas', 'Banco Galicia S.A.U.', 'carlos.ruiz', Client.Status.ACTIVE, Decimal('38500000.00'), 'Renovación anual prevista para el próximo trimestre.'),
+            ('Lucía', 'Peña', 'lucia.pena@galicia.com.ar', '+54 11 6534-0502', 'Responsable de Cumplimiento', 'Banco Galicia S.A.U.', 'admin', Client.Status.LEAD, Decimal('12800000.00'), 'Solicitó información técnica y presupuesto en pesos a través del sitio web.'),
+            ('Patricia', 'Gil', 'patricia.gil@osde.com.ar', '+54 341 530-3401', 'Gerenta Regional Litoral', 'OSDE', 'diego.castro', Client.Status.NEGOTIATION, Decimal('19500000.00'), 'Evaluando centralización de cuentas corporativas en Rosario y Santa Fe.'),
+            ('Matías', 'Herrera', 'matias.herrera@andreani.com.ar', '+54 11 6545-0601', 'Director Comercial', 'Andreani Logística S.A.', 'sofia.navarro', Client.Status.ACTIVE, Decimal('24800000.00'), 'Muy satisfecho con la puesta en marcha en la planta Norlog.'),
+            ('Camila', 'Ramos', 'camila.ramos@farmacity.com.ar', '+54 11 6556-0701', 'Responsable de Expansión', 'Farmacity S.A.', 'diego.castro', Client.Status.PROSPECT, Decimal('14600000.00'), 'Planifica sumar nuevas sucursales de Mendoza y Salta al CRM.'),
+            ('Esteban', 'Suárez', 'esteban.suarez@consultoria-ba.com.ar', '+54 11 6567-0801', 'Consultor Independiente', None, 'admin', Client.Status.INACTIVE, Decimal('4200000.00'), 'Proyecto pausado temporalmente hasta el próximo semestre.'),
         ]
 
         clients = {}
@@ -203,22 +245,23 @@ class Command(BaseCommand):
         now = timezone.now()
         today = timezone.localdate()
         interactions_data = [
-            ('marta.serrano@novatech.es', 'sofia.navarro', Interaction.InteractionType.MEETING, 'Reunión de cierre anual', 'Se revisaron métricas de uso y se acordó ampliar 15 licencias.', now - timedelta(days=95), Interaction.Outcome.POSITIVE, None),
-            ('marta.serrano@novatech.es', 'sofia.navarro', Interaction.InteractionType.CALL, 'Seguimiento trimestral', 'Todo funciona correctamente; preguntan por integración API.', now - timedelta(days=12), Interaction.Outcome.POSITIVE, today + timedelta(days=14)),
-            ('j.dominguez@novatech.es', 'sofia.navarro', Interaction.InteractionType.PROPOSAL, 'Envío de presupuesto sede Lisboa', 'Se envió propuesta detallada con descuento por volumen del 10%.', now - timedelta(days=4), Interaction.Outcome.PENDING, today + timedelta(days=5)),
-            ('elena.vazquez@logisticaiberica.es', 'carlos.ruiz', Interaction.InteractionType.DEMO, 'Demostración panel de informes', 'Presentación en directo ante equipo directivo de Barcelona.', now - timedelta(days=62), Interaction.Outcome.POSITIVE, None),
-            ('elena.vazquez@logisticaiberica.es', 'carlos.ruiz', Interaction.InteractionType.EMAIL, 'Confirmación de facturación Q2', 'Enviada documentación administrativa y calendario de formación.', now - timedelta(days=7), Interaction.Outcome.POSITIVE, today + timedelta(days=20)),
-            ('a.ortega@logisticaiberica.es', 'carlos.ruiz', Interaction.InteractionType.CALL, 'Llamada de descubrimiento', 'Explicó necesidades de seguimiento de incidencias en rutas.', now - timedelta(days=18), Interaction.Outcome.PENDING, today + timedelta(days=3)),
-            ('patricia.gil@saludintegral.es', 'diego.castro', Interaction.InteractionType.MEETING, 'Presentación presencial en Valencia', 'Muy interesados en centralizar el historial de pacientes B2B.', now - timedelta(days=35), Interaction.Outcome.POSITIVE, None),
-            ('patricia.gil@saludintegral.es', 'diego.castro', Interaction.InteractionType.PROPOSAL, 'Propuesta económica definitiva', 'Enviada versión final revisada con plan de implantación.', now - timedelta(days=3), Interaction.Outcome.PENDING, today + timedelta(days=2)),
-            ('roberto.iglesias@horizontefinanzas.es', 'carlos.ruiz', Interaction.InteractionType.MEETING, 'Comité de seguimiento estratégico', 'Evaluación muy positiva del ROI obtenido en el primer semestre.', now - timedelta(days=48), Interaction.Outcome.POSITIVE, None),
-            ('roberto.iglesias@horizontefinanzas.es', 'carlos.ruiz', Interaction.InteractionType.CALL, 'Llamada de fidelización', 'Confirmado interés en renovar contrato por 2 años adicionales.', now - timedelta(days=2), Interaction.Outcome.POSITIVE, today + timedelta(days=10)),
-            ('lucia.pena@horizontefinanzas.es', 'admin', Interaction.InteractionType.EMAIL, 'Respuesta a consulta web', 'Se envió dossier técnico y disponibilidad para videollamada.', now - timedelta(days=1), Interaction.Outcome.PENDING, today + timedelta(days=4)),
-            ('miguel.herrera@mercadoverde.es', 'sofia.navarro', Interaction.InteractionType.CALL, 'Validación puesta en marcha', 'Equipo de tienda ya opera con el sistema sin incidencias.', now - timedelta(days=28), Interaction.Outcome.POSITIVE, None),
-            ('carmen.ramos@mercadoverde.es', 'diego.castro', Interaction.InteractionType.EMAIL, 'Envío de caso de éxito retail', 'Compartimos resultados de implantaciones similares.', now - timedelta(days=9), Interaction.Outcome.NEUTRAL, today + timedelta(days=7)),
-            ('david.molina@impulsodigital.es', 'diego.castro', Interaction.InteractionType.CALL, 'Primer contacto post-evento', 'Solicita demo rápida la próxima semana con su equipo.', now - timedelta(days=5), Interaction.Outcome.PENDING, today + timedelta(days=6)),
-            ('nuria.blanco@impulsodigital.es', 'sofia.navarro', Interaction.InteractionType.DEMO, 'Demo personalizada para agencia', 'Gran interés en exportación a Excel y reportes por comercial.', now - timedelta(days=6), Interaction.Outcome.POSITIVE, today + timedelta(days=3)),
-            ('fernando.suarez@consultoria-independiente.es', 'admin', Interaction.InteractionType.NOTE, 'Pausa temporal de proyecto', 'Nos indicó retomar conversaciones al inicio del tercer trimestre.', now - timedelta(days=42), Interaction.Outcome.NEGATIVE, None),
+            ('martin.serrano@mercadolibre.com.ar', 'sofia.navarro', Interaction.InteractionType.MEETING, 'Reunión de cierre anual en Parque Patricios', 'Se revisaron métricas de adopción y se acordó ampliar 20 licencias en pesos argentinos.', now - timedelta(days=95), Interaction.Outcome.POSITIVE, None),
+            ('martin.serrano@mercadolibre.com.ar', 'sofia.navarro', Interaction.InteractionType.CALL, 'Seguimiento trimestral de plataforma', 'Operación estable; consultan por integración vía API con su sistema interno.', now - timedelta(days=12), Interaction.Outcome.POSITIVE, today + timedelta(days=14)),
+            ('j.dominguez@mercadolibre.com.ar', 'sofia.navarro', Interaction.InteractionType.PROPOSAL, 'Envío de presupuesto Centro de Distribución', 'Se envió propuesta detallada en $ ARS con bonificación por volumen del 10%.', now - timedelta(days=4), Interaction.Outcome.PENDING, today + timedelta(days=5)),
+            ('n.fernandez@globant.com.ar', 'carlos.ruiz', Interaction.InteractionType.DEMO, 'Demostración de reportes ejecutivos', 'Presentación en directo ante el equipo de alianzas en Retiro.', now - timedelta(days=55), Interaction.Outcome.POSITIVE, None),
+            ('agustina.vazquez@arcor.com.ar', 'carlos.ruiz', Interaction.InteractionType.DEMO, 'Demostración panel de informes en Córdoba', 'Presentación comercial para el equipo de compras de Grupo Arcor.', now - timedelta(days=62), Interaction.Outcome.POSITIVE, None),
+            ('agustina.vazquez@arcor.com.ar', 'carlos.ruiz', Interaction.InteractionType.EMAIL, 'Confirmación de facturación trimestral', 'Enviada documentación administrativa, CUIT y calendario de capacitación.', now - timedelta(days=7), Interaction.Outcome.POSITIVE, today + timedelta(days=20)),
+            ('f.ortega@arcor.com.ar', 'diego.castro', Interaction.InteractionType.CALL, 'Llamada de relevamiento logístico', 'Detalló necesidades de seguimiento de incidencias en rutas del interior.', now - timedelta(days=18), Interaction.Outcome.PENDING, today + timedelta(days=3)),
+            ('santiago.gomez@ypf.com.ar', 'admin', Interaction.InteractionType.MEETING, 'Reunión ejecutiva en Puerto Madero', 'Karina Perez presentó el plan de implementación y soporte local para YPF.', now - timedelta(days=14), Interaction.Outcome.POSITIVE, None),
+            ('santiago.gomez@ypf.com.ar', 'admin', Interaction.InteractionType.PROPOSAL, 'Propuesta comercial definitiva en $ ARS', 'Enviada propuesta final revisada con cronograma de despliegue.', now - timedelta(days=2), Interaction.Outcome.PENDING, today + timedelta(days=3)),
+            ('roberto.iglesias@galicia.com.ar', 'carlos.ruiz', Interaction.InteractionType.MEETING, 'Comité de seguimiento estratégico', 'Evaluación muy positiva del retorno obtenido en el primer semestre.', now - timedelta(days=48), Interaction.Outcome.POSITIVE, None),
+            ('roberto.iglesias@galicia.com.ar', 'carlos.ruiz', Interaction.InteractionType.CALL, 'Llamada de fidelización y renovación', 'Confirmado interés en renovar el acuerdo comercial por 2 años adicionales.', now - timedelta(days=3), Interaction.Outcome.POSITIVE, today + timedelta(days=10)),
+            ('lucia.pena@galicia.com.ar', 'admin', Interaction.InteractionType.EMAIL, 'Respuesta a consulta web corporativa', 'Se envió dossier técnico y disponibilidad para videollamada con Karina Perez.', now - timedelta(days=1), Interaction.Outcome.PENDING, today + timedelta(days=4)),
+            ('patricia.gil@osde.com.ar', 'diego.castro', Interaction.InteractionType.MEETING, 'Presentación presencial en Rosario', 'Muy interesados en centralizar el historial de cuentas empresariales.', now - timedelta(days=35), Interaction.Outcome.POSITIVE, None),
+            ('patricia.gil@osde.com.ar', 'diego.castro', Interaction.InteractionType.PROPOSAL, 'Envío de cotización regional Litoral', 'Presupuesto en pesos argentinos enviado para revisión de gerencia.', now - timedelta(days=5), Interaction.Outcome.PENDING, today + timedelta(days=2)),
+            ('matias.herrera@andreani.com.ar', 'sofia.navarro', Interaction.InteractionType.CALL, 'Validación puesta en marcha Norlog', 'Equipo comercial de Andreani ya opera con el CRM sin inconvenientes.', now - timedelta(days=28), Interaction.Outcome.POSITIVE, None),
+            ('camila.ramos@farmacity.com.ar', 'diego.castro', Interaction.InteractionType.EMAIL, 'Envío de caso de éxito retail argentino', 'Compartimos métricas de implementación en cadenas con múltiples sucursales.', now - timedelta(days=9), Interaction.Outcome.NEUTRAL, today + timedelta(days=7)),
+            ('esteban.suarez@consultoria-ba.com.ar', 'admin', Interaction.InteractionType.NOTE, 'Pausa temporal de proyecto', 'Indicó retomar conversaciones en el próximo trimestre.', now - timedelta(days=42), Interaction.Outcome.NEGATIVE, None),
         ]
 
         created_interactions = 0
@@ -242,11 +285,11 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 f'Datos cargados correctamente: {User.objects.count()} usuarios, '
-                f'{Company.objects.count()} empresas, {Client.objects.count()} clientes, '
+                f'{Company.objects.count()} empresas argentinas, {Client.objects.count()} clientes, '
                 f'{Interaction.objects.count()} interacciones ({created_interactions} nuevas).'
             )
         )
         self.stdout.write('Credenciales de acceso demo:')
-        self.stdout.write('  - Admin:     usuario "admin"         / contraseña "Admin1234!"')
-        self.stdout.write('  - Comercial: usuario "sofia.navarro" / contraseña "Demo1234!"')
-        self.stdout.write('  - Gerente:   usuario "carlos.ruiz"   / contraseña "Demo1234!"')
+        self.stdout.write('  - Admin (Karina Perez): usuario "admin"         / contraseña "Admin1234!"')
+        self.stdout.write('  - Comercial:            usuario "sofia.navarro" / contraseña "Demo1234!"')
+        self.stdout.write('  - Gerente:              usuario "carlos.ruiz"   / contraseña "Demo1234!"')
