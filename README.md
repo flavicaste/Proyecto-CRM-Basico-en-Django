@@ -26,8 +26,8 @@ Aplicación web desarrollada en **Django** para la gestión comercial de cliente
 
 1. **Clonar el repositorio** y entrar en la carpeta del proyecto:
    ```bash
-   git clone <URL_DE_TU_REPOSITORIO>
-   cd crm-basico
+   git clone https://github.com/flavicaste/Proyecto-CRM-Basico-en-Django.git
+   cd Proyecto-CRM-Basico-en-Django
    ```
 
 2. **Crear y activar un entorno virtual**:
