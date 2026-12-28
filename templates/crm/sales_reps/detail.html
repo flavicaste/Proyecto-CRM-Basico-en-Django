@@ -1,0 +1,106 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ rep.display_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'crm:sales_rep_list' %}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <span class="avatar-circle avatar-lg avatar-dark">{{ rep.initials }}</span>
+        <div>
+            <h1 class="h3 fw-bold mb-0">{{ rep.display_name }}</h1>
+            <div class="small text-muted">{{ rep.job_title|default:rep.get_role_display }} · {{ rep.department|default:"Ventas" }}</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'crm:export_clients_excel' %}?sales_rep={{ rep.pk }}" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i> Exportar cartera
+        </a>
+        <a href="{% url 'crm:client_create' %}?sales_rep={{ rep.pk }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i> Asignar nuevo cliente
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Clientes asignados</div>
+            <div class="kpi-value">{{ clients.count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Clientes activos</div>
+            <div class="kpi-value text-success">{{ active_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Valor de cartera</div>
+            <div class="kpi-value text-primary">{{ total_pipeline|floatformat:2|intcomma }} €</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="crm-card">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Clientes asignados</h2></div>
+            <div class="table-responsive">
+                <table class="table table-crm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Empresa</th>
+                            <th>Estado</th>
+                            <th class="text-end">Valor</th>
+                            <th class="text-center">Interacc.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'crm:client_detail' client.pk %}" class="fw-semibold text-dark text-decoration-none d-block">{{ client.full_name }}</a>
+                                <small class="text-muted">{{ client.email }}</small>
+                            </td>
+                            <td class="small">{{ client.company.name|default:"—" }}</td>
+                            <td><span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span></td>
+                            <td class="text-end fw-semibold">{{ client.estimated_value|floatformat:2|intcomma }} €</td>
+                            <td class="text-center">{{ client.interactions_count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Este comercial aún no tiene clientes asignados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="crm-card">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Actividad reciente</h2></div>
+            <div class="crm-card-body py-2">
+                {% for item in interactions %}
+                <div class="py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'crm:client_detail' item.client.pk %}" class="fw-semibold text-dark text-decoration-none small">{{ item.client.full_name }}</a>
+                        <small class="text-muted">{{ item.date|date:"d/m/Y" }}</small>
+                    </div>
+                    <div class="small text-secondary">{{ item.subject }}</div>
+                    <div class="mt-1">
+                        <span class="badge-soft badge-type">{{ item.get_interaction_type_display }}</span>
+                        <span class="badge-soft badge-outcome-{{ item.outcome }}">{{ item.get_outcome_display }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-3 mb-0">Sin interacciones recientes.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            {% if filters.mine == '1' %}Mis clientes{% else %}Clientes{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {{ total_filtered }} cliente{{ total_filtered|pluralize }} encontrado{{ total_filtered|pluralize }} · Valor total: <strong>{{ filtered_pipeline|floatformat:2|intcomma }} €</strong>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'crm:export_clients_csv' %}{% if query_string %}?{{ query_string }}{% endif %}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" title="Exportar resultados actuales a CSV">
+            <i class="bi bi-filetype-csv"></i> CSV
+        </a>
+        <a href="{% url 'crm:export_clients_excel' %}{% if query_string %}?{{ query_string }}{% endif %}" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1" title="Exportar resultados actuales a Excel">
+            <i class="bi bi-file-earmark-excel"></i> Excel
+        </a>
+        <a href="{% url 'crm:client_create' %}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-person-plus"></i> Nuevo cliente
+        </a>
+    </div>
+</div>
+
+<!-- Buscador y filtros -->
+<div class="crm-card mb-4">
+    <div class="crm-card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-medium text-muted mb-1">Buscar por nombre, email o empresa</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Ej. Marta, @novatech.es, Logística...">
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Estado</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for code, label in statuses %}
+                        <option value="{{ code }}" {% if filters.status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Empresa</label>
+                <select name="company" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    {% for comp in companies %}
+                        <option value="{{ comp.pk }}" {% if filters.company == comp.pk|stringformat:'s' %}selected{% endif %}>{{ comp.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Comercial</label>
+                <select name="sales_rep" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="unassigned" {% if filters.sales_rep == 'unassigned' %}selected{% endif %}>Sin asignar</option>
+                    {% for rep in sales_reps %}
+                        <option value="{{ rep.pk }}" {% if filters.sales_rep == rep.pk|stringformat:'s' %}selected{% endif %}>{{ rep.display_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i> Filtrar
+                </button>
+                <a href="{% url 'crm:client_list' %}" class="btn btn-light border btn-sm" title="Limpiar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
+            <div class="d-flex gap-2">
+                <a href="{% url 'crm:client_list' %}" class="btn btn-xs btn-sm {% if filters.mine != '1' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Todos los clientes</a>
+                <a href="{% url 'crm:client_list' %}?mine=1" class="btn btn-xs btn-sm {% if filters.mine == '1' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Solo mis clientes</a>
+            </div>
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="text-muted">Ordenar:</span>
+                <a href="?{% if filters.q %}q={{ filters.q|urlencode }}&{% endif %}{% if filters.status %}status={{ filters.status }}&{% endif %}{% if filters.company %}company={{ filters.company }}&{% endif %}{% if filters.sales_rep %}sales_rep={{ filters.sales_rep }}&{% endif %}{% if filters.mine %}mine={{ filters.mine }}&{% endif %}order=-created_at" class="text-decoration-none {% if filters.order == '-created_at' %}fw-bold text-primary{% else %}text-muted{% endif %}">Recientes</a>
+                <span>·</span>
+                <a href="?{% if filters.q %}q={{ filters.q|urlencode }}&{% endif %}{% if filters.status %}status={{ filters.status }}&{% endif %}{% if filters.company %}company={{ filters.company }}&{% endif %}{% if filters.sales_rep %}sales_rep={{ filters.sales_rep }}&{% endif %}{% if filters.mine %}mine={{ filters.mine }}&{% endif %}order=name" class="text-decoration-none {% if filters.order == 'name' %}fw-bold text-primary{% else %}text-muted{% endif %}">Nombre A-Z</a>
+                <span>·</span>
+                <a href="?{% if filters.q %}q={{ filters.q|urlencode }}&{% endif %}{% if filters.status %}status={{ filters.status }}&{% endif %}{% if filters.company %}company={{ filters.company }}&{% endif %}{% if filters.sales_rep %}sales_rep={{ filters.sales_rep }}&{% endif %}{% if filters.mine %}mine={{ filters.mine }}&{% endif %}order=-value" class="text-decoration-none {% if filters.order == '-value' %}fw-bold text-primary{% else %}text-muted{% endif %}">Mayor valor</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de clientes -->
+<div class="crm-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-crm mb-0">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Empresa</th>
+                    <th>Comercial</th>
+                    <th>Estado</th>
+                    <th class="text-end">Valor est.</th>
+                    <th class="text-center">Interacc.</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in page_obj %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-circle">{{ client.initials }}</span>
+                            <div>
+                                <a href="{% url 'crm:client_detail' client.pk %}" class="fw-semibold text-dark text-decoration-none d-block">{{ client.full_name }}</a>
+                                <div class="small text-muted">{{ client.email }}</div>
+                                {% if client.phone %}<div class="small text-muted" style="font-size:0.75rem;">{{ client.phone }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if client.company %}
+                            <a href="{% url 'crm:company_detail' client.company.pk %}" class="fw-medium text-decoration-none text-dark d-block">{{ client.company.name }}</a>
+                            <small class="text-muted">{{ client.position|default:client.company.industry }}</small>
+                        {% else %}
+                            <span class="text-muted small">{{ client.position|default:"Independiente" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if client.sales_rep %}
+                            <a href="{% url 'crm:sales_rep_detail' client.sales_rep.pk %}" class="text-decoration-none text-secondary small fw-medium">
+                                <i class="bi bi-person-badge me-1"></i>{{ client.sales_rep.display_name }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">Sin asignar</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span>
+                    </td>
+                    <td class="text-end fw-semibold text-nowrap">{{ client.estimated_value|floatformat:2|intcomma }} €</td>
+                    <td class="text-center">
+                        <a href="{% url 'crm:client_detail' client.pk %}#historial" class="badge rounded-pill text-bg-light border text-decoration-none text-dark">
+                            {{ client.interactions_count }}
+                        </a>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'crm:client_detail' client.pk %}" class="btn btn-sm btn-light border" title="Ver ficha"><i class="bi bi-eye"></i></a>
+                        <a href="{% url 'crm:client_update' client.pk %}" class="btn btn-sm btn-light border" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'crm:client_delete' client.pk %}" class="btn btn-sm btn-light border text-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <i class="bi bi-search fs-2 text-muted d-block mb-2"></i>
+                        <div class="fw-semibold">No se encontraron clientes</div>
+                        <p class="text-muted small mb-3">Prueba a ajustar los criterios de búsqueda o crea un nuevo cliente.</p>
+                        <a href="{% url 'crm:client_create' %}" class="btn btn-primary btn-sm">Crear cliente</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center">
+        <small class="text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a></li>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

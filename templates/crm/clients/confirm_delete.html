@@ -1,0 +1,30 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Eliminar cliente{% endblock %}
+
+{% block content %}
+<div class="crm-card mx-auto" style="max-width: 560px;">
+    <div class="crm-card-body p-4 text-center">
+        <div class="kpi-icon mx-auto mb-3" style="background:#fee2e2;color:#dc2626;width:56px;height:56px;font-size:1.5rem;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h1 class="h4 fw-bold mb-2">¿Eliminar a {{ client.full_name }}?</h1>
+        <p class="text-muted mb-3">
+            Esta acción eliminará permanentemente el registro de <strong>{{ client.full_name }}</strong> ({{ client.email }})
+            {% if interactions_count %}
+                junto con sus <strong>{{ interactions_count }}</strong> interacción{{ interactions_count|pluralize:"es" }} asociada{{ interactions_count|pluralize }}.
+            {% else %}
+                del sistema.
+            {% endif %}
+        </p>
+
+        <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+            {% csrf_token %}
+            <a href="{% url 'crm:client_detail' client.pk %}" class="btn btn-light border">Cancelar</a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> Sí, eliminar cliente
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

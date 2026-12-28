@@ -1,0 +1,247 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Panel principal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Hola, {{ user.first_name|default:user.username }}</h1>
+        <p class="text-muted mb-0">Resumen comercial y actividad reciente de tu cartera ({{ my_clients_count }} clientes asignados a ti)</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'crm:export_clients_excel' %}" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+        </a>
+        <a href="{% url 'crm:export_clients_csv' %}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-filetype-csv"></i> Exportar CSV
+        </a>
+        <a href="{% url 'crm:statistics' %}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+            <i class="bi bi-bar-chart-line"></i> Ver estadísticas completas
+        </a>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon" style="background:#eef2ff;color:#4f46e5;"><i class="bi bi-people-fill"></i></span>
+                <span class="badge-soft badge-status-active">{{ kpis.active_clients }} activos</span>
+            </div>
+            <div class="kpi-value">{{ kpis.total_clients }}</div>
+            <div class="kpi-label">Clientes registrados</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="bi bi-currency-euro"></i></span>
+                <span class="badge-soft badge-status-negotiation">{{ kpis.conversion_rate }}% conv.</span>
+            </div>
+            <div class="kpi-value">{{ kpis.total_pipeline|floatformat:0|intcomma }} €</div>
+            <div class="kpi-label">Valor estimado de cartera</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="bi bi-building-fill"></i></span>
+                <a href="{% url 'crm:company_list' %}" class="small text-decoration-none">Ver todas</a>
+            </div>
+            <div class="kpi-value">{{ kpis.total_companies }}</div>
+            <div class="kpi-label">Empresas en cartera</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-chat-dots-fill"></i></span>
+                <span class="badge-soft badge-type">{{ kpis.recent_interactions_count }} (30d)</span>
+            </div>
+            <div class="kpi-value">{{ kpis.total_interactions }}</div>
+            <div class="kpi-label">Interacciones totales</div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos rápidos -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="crm-card h-100">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Embudo de clientes por estado</h2>
+                <a href="{% url 'crm:client_list' %}" class="small text-decoration-none">Gestionar</a>
+            </div>
+            <div class="crm-card-body">
+                <div class="chart-container-sm">
+                    <canvas id="dashboardStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="crm-card h-100">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Actividad comercial por tipo de interacción</h2>
+                <a href="{% url 'crm:interaction_list' %}" class="small text-decoration-none">Ver historial</a>
+            </div>
+            <div class="crm-card-body">
+                <div class="chart-container-sm">
+                    <canvas id="dashboardInteractionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tablas inferiores -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="crm-card h-100">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Últimos clientes añadidos</h2>
+                <a href="{% url 'crm:client_create' %}" class="btn btn-sm btn-outline-primary">+ Nuevo</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-crm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Empresa</th>
+                            <th>Comercial</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in recent_clients %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'crm:client_detail' client.pk %}" class="fw-semibold text-dark text-decoration-none d-block">{{ client.full_name }}</a>
+                                <small class="text-muted">{{ client.email }}</small>
+                            </td>
+                            <td>
+                                {% if client.company %}
+                                    <a href="{% url 'crm:company_detail' client.company.pk %}" class="text-decoration-none text-secondary">{{ client.company.name }}</a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if client.sales_rep %}
+                                    <span class="small">{{ client.sales_rep.display_name }}</span>
+                                {% else %}
+                                    <span class="text-muted small">Sin asignar</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">Aún no hay clientes registrados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="crm-card mb-4">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar-event text-primary me-1"></i> Próximos seguimientos</h2>
+            </div>
+            <div class="crm-card-body py-2">
+                {% for item in upcoming_follow_ups %}
+                <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div class="pe-2">
+                        <a href="{% url 'crm:client_detail' item.client.pk %}" class="fw-semibold text-dark text-decoration-none small d-block">{{ item.client.full_name }}</a>
+                        <div class="text-muted text-truncate" style="max-width: 240px; font-size: 0.78rem;">{{ item.subject }}</div>
+                    </div>
+                    <span class="badge-soft badge-outcome-pending text-nowrap">{{ item.next_follow_up|date:"d M Y" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-3 mb-0">No hay seguimientos pendientes programados.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="crm-card">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Interacciones recientes</h2>
+                <a href="{% url 'crm:interaction_create' %}" class="small text-decoration-none">+ Registrar</a>
+            </div>
+            <div class="crm-card-body py-2">
+                {% for item in recent_interactions %}
+                <div class="py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'crm:client_detail' item.client.pk %}" class="fw-semibold text-dark text-decoration-none small">{{ item.client.full_name }}</a>
+                        <small class="text-muted">{{ item.date|date:"d/m H:i" }}</small>
+                    </div>
+                    <div class="small text-secondary">{{ item.subject }}</div>
+                    <div class="mt-1 d-flex gap-1">
+                        <span class="badge-soft badge-type">{{ item.get_interaction_type_display }}</span>
+                        <span class="badge-soft badge-outcome-{{ item.outcome }}">{{ item.get_outcome_display }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center py-3 mb-0">No hay interacciones registradas.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const chartData = JSON.parse(document.getElementById('dashboard-chart-data').textContent);
+
+    new Chart(document.getElementById('dashboardStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: chartData.status.labels,
+            datasets: [{
+                data: chartData.status.data,
+                backgroundColor: ['#38bdf8', '#8b5cf6', '#f59e0b', '#22c55e', '#94a3b8'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('dashboardInteractionChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.interaction_types.labels,
+            datasets: [{
+                label: 'Interacciones',
+                data: chartData.interaction_types.data,
+                backgroundColor: '#6366f1',
+                borderRadius: 8,
+                maxBarThickness: 38
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}

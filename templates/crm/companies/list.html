@@ -1,0 +1,84 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Empresas{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Empresas</h1>
+        <p class="text-muted mb-0">{{ total_filtered }} empresa{{ total_filtered|pluralize }} registrada{{ total_filtered|pluralize }}</p>
+    </div>
+    <a href="{% url 'crm:company_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-building-add me-1"></i> Nueva empresa
+    </a>
+</div>
+
+<div class="crm-card mb-4">
+    <div class="crm-card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small fw-medium text-muted mb-1">Buscar empresa</label>
+                <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Nombre, sector, ciudad, email o CIF...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-medium text-muted mb-1">Sector</label>
+                <select name="industry" class="form-select form-select-sm">
+                    <option value="">Todos los sectores</option>
+                    {% for code, label in industries %}
+                        <option value="{{ code }}" {% if industry == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filtrar</button>
+                <a href="{% url 'crm:company_list' %}" class="btn btn-light border btn-sm"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for company in page_obj %}
+    <div class="col-md-6 col-xl-4">
+        <div class="crm-card h-100 p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <a href="{% url 'crm:company_detail' company.pk %}" class="h6 fw-bold text-dark text-decoration-none d-block mb-1">{{ company.name }}</a>
+                    <span class="badge-soft badge-type">{{ company.industry }}</span>
+                </div>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'crm:company_update' company.pk %}" class="btn btn-sm btn-light border py-0 px-2" title="Editar"><i class="bi bi-pencil small"></i></a>
+                    <a href="{% url 'crm:company_delete' company.pk %}" class="btn btn-sm btn-light border text-danger py-0 px-2" title="Eliminar"><i class="bi bi-trash small"></i></a>
+                </div>
+            </div>
+
+            <div class="small text-muted mt-2 mb-3 flex-grow-1">
+                {% if company.city %}<div><i class="bi bi-geo-alt me-1"></i>{{ company.city }}{% if company.country %}, {{ company.country }}{% endif %}</div>{% endif %}
+                {% if company.email %}<div><i class="bi bi-envelope me-1"></i>{{ company.email }}</div>{% endif %}
+                {% if company.phone %}<div><i class="bi bi-telephone me-1"></i>{{ company.phone }}</div>{% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <div>
+                    <div class="small text-muted">Clientes</div>
+                    <div class="fw-bold">{{ company.clients_count }}</div>
+                </div>
+                <div class="text-end">
+                    <div class="small text-muted">Cartera</div>
+                    <div class="fw-bold text-primary">{{ company.pipeline_value|floatformat:0|intcomma }} €</div>
+                </div>
+                <a href="{% url 'crm:company_detail' company.pk %}" class="btn btn-sm btn-outline-primary">Abrir</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="crm-card p-5 text-center text-muted">
+            <i class="bi bi-building fs-2 d-block mb-2"></i>
+            No se encontraron empresas.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

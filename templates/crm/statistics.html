@@ -1,0 +1,270 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Estadísticas{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Estadísticas comerciales</h1>
+        <p class="text-muted mb-0">Análisis visual del embudo de ventas, rendimiento de comerciales y cartera</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'crm:export_clients_excel' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i> Exportar clientes Excel
+        </a>
+        <a href="{% url 'crm:export_interactions_excel' %}" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Exportar interacciones Excel
+        </a>
+        <a href="{% url 'crm:export_clients_csv' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-filetype-csv me-1"></i> CSV
+        </a>
+    </div>
+</div>
+
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label mb-1">Valor total cartera</div>
+            <div class="kpi-value text-primary">{{ kpis.total_pipeline|floatformat:2|intcomma }} €</div>
+            <small class="text-muted">Activos: {{ kpis.active_revenue|floatformat:0|intcomma }} €</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label mb-1">Tasa de conversión</div>
+            <div class="kpi-value text-success">{{ kpis.conversion_rate }}%</div>
+            <small class="text-muted">{{ kpis.active_clients }} activos de {{ kpis.total_clients }} clientes</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label mb-1">En negociación</div>
+            <div class="kpi-value text-warning">{{ kpis.negotiation_clients }}</div>
+            <small class="text-muted">Oportunidades abiertas</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label mb-1">Actividad (últimos 30 días)</div>
+            <div class="kpi-value">{{ kpis.recent_interactions_count }}</div>
+            <small class="text-muted">{{ kpis.total_interactions }} interacciones históricas</small>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="crm-card h-100">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Clientes por estado</h2></div>
+            <div class="crm-card-body">
+                <div class="chart-container"><canvas id="statsStatusChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="crm-card h-100">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Valor de cartera por comercial (€)</h2></div>
+            <div class="crm-card-body">
+                <div class="chart-container"><canvas id="statsRepValueChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="crm-card h-100">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Evolución mensual de interacciones</h2></div>
+            <div class="crm-card-body">
+                <div class="chart-container"><canvas id="statsMonthlyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="crm-card h-100">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Top empresas por valor estimado (€)</h2></div>
+            <div class="crm-card-body">
+                <div class="chart-container"><canvas id="statsCompanyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 3 & Table -->
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="crm-card h-100">
+            <div class="crm-card-header"><h2 class="h6 fw-bold mb-0">Resultados de interacciones</h2></div>
+            <div class="crm-card-body">
+                <div class="chart-container"><canvas id="statsOutcomeChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="crm-card h-100">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Rendimiento por comercial</h2>
+                <a href="{% url 'crm:sales_rep_list' %}" class="small text-decoration-none">Ver equipo</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-crm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Comercial</th>
+                            <th>Rol</th>
+                            <th class="text-center">Clientes</th>
+                            <th class="text-center">Activos</th>
+                            <th class="text-center">Interacciones</th>
+                            <th class="text-end">Cartera estimada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in reps_summary %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'crm:sales_rep_detail' rep.pk %}" class="fw-semibold text-dark text-decoration-none d-flex align-items-center gap-2">
+                                    <span class="avatar-circle" style="width:32px;height:32px;font-size:0.75rem;">{{ rep.initials }}</span>
+                                    {{ rep.display_name }}
+                                </a>
+                            </td>
+                            <td><span class="small text-muted">{{ rep.get_role_display }}</span></td>
+                            <td class="text-center fw-semibold">{{ rep.clients_count }}</td>
+                            <td class="text-center"><span class="badge-soft badge-status-active">{{ rep.active_clients_count }}</span></td>
+                            <td class="text-center">{{ rep.interactions_count }}</td>
+                            <td class="text-end fw-bold">{{ rep.pipeline_value|floatformat:2|intcomma }} €</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Sin datos de comerciales.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"statistics-chart-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const data = JSON.parse(document.getElementById('statistics-chart-data').textContent);
+
+    new Chart(document.getElementById('statsStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: data.status.labels,
+            datasets: [{
+                data: data.status.data,
+                backgroundColor: ['#38bdf8', '#8b5cf6', '#f59e0b', '#22c55e', '#94a3b8'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } }
+        }
+    });
+
+    new Chart(document.getElementById('statsRepValueChart'), {
+        type: 'bar',
+        data: {
+            labels: data.reps.labels,
+            datasets: [
+                {
+                    label: 'Valor estimado (€)',
+                    data: data.reps.values,
+                    backgroundColor: '#4f46e5',
+                    borderRadius: 8,
+                    maxBarThickness: 44
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('statsMonthlyChart'), {
+        type: 'line',
+        data: {
+            labels: data.monthly.labels,
+            datasets: [{
+                label: 'Interacciones',
+                data: data.monthly.data,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#4f46e5',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('statsCompanyChart'), {
+        type: 'bar',
+        data: {
+            labels: data.companies.labels,
+            datasets: [{
+                label: 'Valor estimado (€)',
+                data: data.companies.values,
+                backgroundColor: '#0ea5e9',
+                borderRadius: 8,
+                maxBarThickness: 28
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('statsOutcomeChart'), {
+        type: 'pie',
+        data: {
+            labels: data.outcomes.labels,
+            datasets: [{
+                data: data.outcomes.data,
+                backgroundColor: ['#22c55e', '#f59e0b', '#94a3b8', '#ef4444'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Equipo comercial{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Equipo comercial</h1>
+        <p class="text-muted mb-0">Relación de comerciales, clientes asignados y volumen de cartera gestionada</p>
+    </div>
+    <a href="{% url 'crm:statistics' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-bar-chart-line me-1"></i> Ver comparativa gráfica
+    </a>
+</div>
+
+<div class="row g-3">
+    {% for rep in reps %}
+    <div class="col-md-6 col-xl-4">
+        <div class="crm-card h-100 p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="avatar-circle avatar-lg avatar-dark">{{ rep.initials }}</span>
+                <div class="overflow-hidden">
+                    <a href="{% url 'crm:sales_rep_detail' rep.pk %}" class="h6 fw-bold text-dark text-decoration-none d-block mb-0 text-truncate">{{ rep.display_name }}</a>
+                    <div class="small text-muted text-truncate">{{ rep.job_title|default:rep.get_role_display }}</div>
+                    <span class="badge-soft badge-status-prospect mt-1">{{ rep.get_role_display }}</span>
+                </div>
+            </div>
+
+            <div class="small text-muted mb-3">
+                {% if rep.email %}<div><i class="bi bi-envelope me-1"></i>{{ rep.email }}</div>{% endif %}
+                {% if rep.phone %}<div><i class="bi bi-telephone me-1"></i>{{ rep.phone }}</div>{% endif %}
+                {% if rep.department %}<div><i class="bi bi-diagram-3 me-1"></i>{{ rep.department }}</div>{% endif %}
+            </div>
+
+            <div class="row g-2 text-center bg-light rounded-3 p-2 mb-3 mt-auto">
+                <div class="col-4">
+                    <div class="fw-bold">{{ rep.clients_count }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Clientes</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold text-success">{{ rep.active_clients_count }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Activos</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold">{{ rep.interactions_count }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Interacc.</div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <div>
+                    <div class="small text-muted">Cartera estimada</div>
+                    <div class="fw-bold text-primary">{{ rep.pipeline_value|floatformat:2|intcomma }} €</div>
+                </div>
+                <a href="{% url 'crm:sales_rep_detail' rep.pk %}" class="btn btn-sm btn-outline-primary">Ver cartera</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

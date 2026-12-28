@@ -1,0 +1,86 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}Mi perfil{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Mi perfil comercial</h1>
+        <p class="text-muted mb-0">Actualiza tus datos de contacto y revisa tu actividad</p>
+    </div>
+    <a href="{% url 'crm:sales_rep_detail' user.pk %}" class="btn btn-outline-primary">
+        <i class="bi bi-people me-1"></i> Ver mi cartera de clientes
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="crm-card p-4 text-center">
+            <div class="avatar-circle avatar-lg avatar-dark mx-auto mb-3">{{ user.initials }}</div>
+            <h2 class="h5 fw-bold mb-1">{{ user.display_name }}</h2>
+            <p class="text-muted small mb-2">{{ user.job_title|default:user.get_role_display }}</p>
+            <span class="badge-soft badge-status-prospect mb-3">{{ user.get_role_display }}</span>
+
+            <div class="row g-2 text-center border-top pt-3 mt-2">
+                <div class="col-4">
+                    <div class="fw-bold fs-5">{{ my_clients_count }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">Clientes</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold fs-5">{{ my_interactions_count }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">Interacciones</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold fs-6">{{ my_pipeline|floatformat:0|intcomma }} €</div>
+                    <div class="text-muted" style="font-size:0.75rem;">Cartera</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="crm-card">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Datos personales y profesionales</h2>
+            </div>
+            <div class="crm-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Nombre</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Apellidos</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Teléfono</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Departamento</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Cargo</label>
+                            {{ form.job_title }}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

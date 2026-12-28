@@ -1,0 +1,187 @@
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ client.full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'crm:client_list' %}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <span class="avatar-circle avatar-lg">{{ client.initials }}</span>
+        <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h1 class="h3 fw-bold mb-0">{{ client.full_name }}</h1>
+                <span class="badge-soft badge-status-{{ client.status }}">{{ client.get_status_display }}</span>
+            </div>
+            <div class="text-muted small">
+                {% if client.position %}{{ client.position }}{% endif %}
+                {% if client.position and client.company %} · {% endif %}
+                {% if client.company %}<a href="{% url 'crm:company_detail' client.company.pk %}" class="text-decoration-none">{{ client.company.name }}</a>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'crm:client_update' client.pk %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i> Editar cliente
+        </a>
+        <a href="{% url 'crm:client_delete' client.pk %}" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash me-1"></i> Eliminar
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Columna izquierda: Ficha del cliente -->
+    <div class="col-lg-4">
+        <div class="crm-card mb-4">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Información de contacto</h2>
+            </div>
+            <div class="crm-card-body">
+                <div class="mb-3">
+                    <div class="small text-muted">Correo electrónico</div>
+                    <a href="mailto:{{ client.email }}" class="fw-medium text-decoration-none">{{ client.email }}</a>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted">Teléfono</div>
+                    <div class="fw-medium">{{ client.phone|default:"No especificado" }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted">Valor estimado</div>
+                    <div class="fs-5 fw-bold text-primary">{{ client.estimated_value|floatformat:2|intcomma }} €</div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted">Comercial responsable</div>
+                    {% if client.sales_rep %}
+                        <a href="{% url 'crm:sales_rep_detail' client.sales_rep.pk %}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-dark mt-1">
+                            <span class="avatar-circle" style="width:28px;height:28px;font-size:0.7rem;">{{ client.sales_rep.initials }}</span>
+                            <span class="fw-medium">{{ client.sales_rep.display_name }}</span>
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Sin asignar</span>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted">Empresa</div>
+                    {% if client.company %}
+                        <a href="{% url 'crm:company_detail' client.company.pk %}" class="fw-medium text-decoration-none d-block">{{ client.company.name }}</a>
+                        <small class="text-muted">{{ client.company.industry }}{% if client.company.city %} · {{ client.company.city }}{% endif %}</small>
+                    {% else %}
+                        <span class="text-muted">Sin empresa vinculada</span>
+                    {% endif %}
+                </div>
+                {% if client.notes %}
+                <div class="pt-3 border-top">
+                    <div class="small text-muted mb-1">Notas comerciales</div>
+                    <p class="small mb-0 text-secondary" style="white-space: pre-line;">{{ client.notes }}</p>
+                </div>
+                {% endif %}
+                <div class="pt-3 mt-3 border-top text-muted" style="font-size: 0.76rem;">
+                    Registrado el {{ client.created_at|date:"d/m/Y H:i" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha: Nueva interacción rápida + Historial -->
+    <div class="col-lg-8">
+        <div class="crm-card mb-4">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-plus-circle text-primary me-1"></i> Registrar nueva interacción</h2>
+            </div>
+            <div class="crm-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Tipo *</label>
+                            {{ quick_form.interaction_type }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-medium">Asunto *</label>
+                            {{ quick_form.subject }}
+                            {% if quick_form.subject.errors %}<div class="text-danger small">{{ quick_form.subject.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Fecha y hora *</label>
+                            {{ quick_form.date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Resultado</label>
+                            {{ quick_form.outcome }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Próximo seguimiento</label>
+                            {{ quick_form.next_follow_up }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-medium">Resumen / Detalles *</label>
+                            {{ quick_form.summary }}
+                            {% if quick_form.summary.errors %}<div class="text-danger small">{{ quick_form.summary.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-send me-1"></i> Guardar interacción
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="crm-card" id="historial">
+            <div class="crm-card-header">
+                <h2 class="h6 fw-bold mb-0">Historial de interacciones ({{ interactions.count }})</h2>
+                <a href="{% url 'crm:export_interactions_excel' %}?client={{ client.pk }}" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Exportar historial
+                </a>
+            </div>
+            <div class="crm-card-body">
+                {% for item in interactions %}
+                <div class="timeline-item">
+                    <span class="timeline-dot">
+                        {% if item.interaction_type == 'call' %}<i class="bi bi-telephone"></i>
+                        {% elif item.interaction_type == 'email' %}<i class="bi bi-envelope"></i>
+                        {% elif item.interaction_type == 'meeting' %}<i class="bi bi-people"></i>
+                        {% elif item.interaction_type == 'demo' %}<i class="bi bi-display"></i>
+                        {% elif item.interaction_type == 'proposal' %}<i class="bi bi-file-earmark-text"></i>
+                        {% else %}<i class="bi bi-sticky"></i>{% endif %}
+                    </span>
+                    <div class="p-3 rounded-3 border bg-light bg-opacity-50">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+                            <div>
+                                <span class="fw-bold text-dark">{{ item.subject }}</span>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <span class="badge-soft badge-type">{{ item.get_interaction_type_display }}</span>
+                                    <span class="badge-soft badge-outcome-{{ item.outcome }}">{{ item.get_outcome_display }}</span>
+                                    {% if item.next_follow_up %}
+                                        <span class="badge-soft" style="background:#eef2ff;color:#4338ca;">
+                                            <i class="bi bi-calendar-event"></i> Seguimiento: {{ item.next_follow_up|date:"d/m/Y" }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <small class="text-muted me-2">{{ item.date|date:"d/m/Y H:i" }}</small>
+                                <a href="{% url 'crm:interaction_update' item.pk %}" class="btn btn-sm btn-light border py-0 px-2" title="Editar"><i class="bi bi-pencil small"></i></a>
+                                <a href="{% url 'crm:interaction_delete' item.pk %}?next=client" class="btn btn-sm btn-light border text-danger py-0 px-2" title="Eliminar"><i class="bi bi-trash small"></i></a>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-2 mt-2" style="white-space: pre-line;">{{ item.summary }}</p>
+                        <div class="small text-muted">
+                            <i class="bi bi-person me-1"></i>Registrado por: <strong>{{ item.user.display_name|default:"Sistema" }}</strong>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-chat-square-text fs-2 d-block mb-2"></i>
+                    Todavía no hay interacciones con este cliente. Usa el formulario superior para registrar la primera.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
