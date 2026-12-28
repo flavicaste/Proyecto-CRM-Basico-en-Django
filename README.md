@@ -82,16 +82,14 @@ python manage.py test
 El proyecto ya viene preparado para producción con **Gunicorn**, **WhiteNoise**, **`Procfile`**, **`build.sh`** y soporte para variables de entorno (`.env.example`).
 
 ### Opción A: Despliegue rápido y gratuito en Render
-1. Sube este proyecto a un repositorio público en **GitHub**.
-2. Crea una cuenta en [Render](https://render.com) → **New +** → **Web Service** y conecta tu repositorio.
-3. Configura:
-   - **Build Command**: `./build.sh`
-   - **Start Command**: `gunicorn config.wsgi:application`
-4. Añade estas variables de entorno en Render:
-   - `SECRET_KEY`: una cadena aleatoria segura
-   - `DEBUG`: `False`
-   - `PYTHON_VERSION`: `3.12.7` (o compatible)
-5. Render publicará la app automáticamente con HTTPS y cargará los datos iniciales con `seed_crm --if-empty`.
+1. El repositorio ya incluye [`render.yaml`](render.yaml) (Blueprint de Render).
+2. Entra directamente en el enlace de despliegue rápido o desde tu panel de [Render](https://dashboard.render.com/):
+   - **Despliegue automático (Blueprint)**: https://render.com/deploy?repo=https://github.com/flavicaste/Proyecto-CRM-Basico-en-Django
+   - O bien **New +** → **Web Service**, conecta `flavicaste/Proyecto-CRM-Basico-en-Django` y usa:
+     - **Build Command**: `bash build.sh`
+     - **Start Command**: `python manage.py migrate --no-input && python manage.py seed_crm --if-empty && gunicorn config.wsgi:application`
+     - Variables de entorno: `DEBUG=False`, `SECRET_KEY` (valor aleatorio) y `PYTHON_VERSION=3.12.8`.
+3. Render publicará la app automáticamente con HTTPS y cargará los datos iniciales con `seed_crm --if-empty`.
 
 ### Opción B: Despliegue en DigitalOcean Droplet (Ubuntu + Gunicorn + Nginx)
 1. Conéctate por SSH al Droplet e instala dependencias del sistema:

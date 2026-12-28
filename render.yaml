@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: crm-basico-django
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: python manage.py migrate --no-input && python manage.py seed_crm --if-empty && gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TIME_ZONE
+        value: "Europe/Madrid"
